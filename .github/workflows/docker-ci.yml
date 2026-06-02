@@ -1,0 +1,41 @@
+name: Docker CI
+
+on:
+  push:
+    branches: [ "main" ]
+
+jobs:
+  docker-compose-ci:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Verificar Docker
+        run: docker --version
+
+      - name: Verificar Docker Compose
+        run: docker compose version
+
+      - name: Construir servicios
+        run: docker compose build
+
+      - name: Levantar stack
+        run: docker compose up -d
+
+      - name: Esperar servicios
+        run: sleep 15
+
+      - name: Probar API
+        run: curl -f http://localhost:3000/health
+
+      - name: Mostrar contenedores activos
+        run: docker ps -a
+
+      - name: Revisar logs
+        run: docker compose logs
+
+      - name: Apagar stack
+        if: always()
+        run: docker compose down
